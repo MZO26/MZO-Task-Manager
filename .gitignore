@@ -1,0 +1,23 @@
+# Dependencies
+
+node_modules/
+
+# ENV
+
+.env
+
+# Logs
+
+logs
+*.log
+npm-debug.log*
+
+# Vite & TypeScript
+
+dist/
+.vite/
+*.tsbuildinfo
+
+# Editor & OS Files
+      
+.vscode/*
