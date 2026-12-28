@@ -1,13 +1,17 @@
-import { Plus, X } from "lucide-react";
-import { useId, useState, type SubmitEvent } from "react";
+import { Check, Plus, X } from "lucide-react";
+import { useId, useState } from "react";
 
-type AddCardInput = {
+type CardFormValues = {
   title: string;
-  description?: string | undefined;
+  description: string;
 };
 
-type AddCardProps = {
-  onAddCard: (input: AddCardInput) => void;
+type CardFormProps = {
+  initialTitle?: string;
+  initialDescription?: string;
+  mode?: "create" | "edit";
+  onSubmit: (values: CardFormValues) => void;
+  onCancel: () => void;
 };
 
 const FIELD_CLASS =
@@ -15,41 +19,30 @@ const FIELD_CLASS =
 const BUTTON_CLASS =
   "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-8 sm:min-w-8";
 
-function AddCardForm({ onAddCard }: AddCardProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+function CardForm({
+  initialTitle = "",
+  initialDescription = "",
+  onSubmit,
+  onCancel,
+  mode,
+}: CardFormProps) {
+  const [title, setTitle] = useState(initialTitle);
+  const [description, setDescription] = useState(initialDescription);
   const id = useId();
-
-  const resetAndCloseForm = () => {
-    setTitle("");
-    setDescription("");
-    setIsOpen(false);
+  const isEdit = mode === "edit";
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    onSubmit({ title, description });
   };
-
-  const handleSubmit = (event: SubmitEvent) => {
-    event.preventDefault();
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) return;
-    onAddCard({ title: trimmedTitle, description: description.trim() });
-    resetAndCloseForm();
-  };
-
-  if (!isOpen) {
-    return (
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        title="Add a card"
-        aria-label="Add card"
-        className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-dashed border-line text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-9"
-      >
-        <Plus className="size-4" />
-      </button>
-    );
-  }
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+    <form
+      onSubmit={handleSubmit}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
+      className="flex flex-col gap-2"
+    >
       <div>
         <label htmlFor={`${id}-title`} className="mb-1 block text-xs text-muted">
           Title
@@ -62,9 +55,6 @@ function AddCardForm({ onAddCard }: AddCardProps) {
           placeholder="Add card title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") resetAndCloseForm();
-          }}
           className={FIELD_CLASS}
         />
       </div>
@@ -85,26 +75,30 @@ function AddCardForm({ onAddCard }: AddCardProps) {
       <div className="flex justify-end gap-2">
         <button
           type="button"
-          onClick={resetAndCloseForm}
+          onClick={onCancel}
           title="Cancel"
           aria-label="Cancel"
           className={`${BUTTON_CLASS} text-muted hover:bg-card hover:text-ink`}
         >
-          <X className="size-4" />
+          <X aria-hidden="true" className="size-4" />
         </button>
         <button
           type="submit"
           disabled={title.trim().length === 0}
-          title="Adds a new card"
-          aria-label="Add card"
+          title={isEdit ? "Save changes" : "Add card"}
+          aria-label={isEdit ? "Save changes" : "Add card"}
           className={`${BUTTON_CLASS} bg-accent text-on-accent enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40`}
         >
-          <Plus className="size-4" />
+          {isEdit ? (
+            <Check aria-hidden="true" className="size-4" />
+          ) : (
+            <Plus aria-hidden="true" className="size-4" />
+          )}
         </button>
       </div>
     </form>
   );
 }
 
-export { AddCardForm };
-export type { AddCardInput, AddCardProps };
+export { CardForm };
+export type { CardFormProps, CardFormValues };

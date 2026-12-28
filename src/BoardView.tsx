@@ -1,4 +1,4 @@
-import type { AddCardInput } from "@/AddCardForm";
+import type { CardFormValues } from "@/AddCardForm";
 import { AddColumnForm, type AddColumnInput } from "@/AddColumnForm";
 import { ColumnView } from "@/ColumnView";
 import type { Board, CardId, ColumnId } from "@/schemas/board-schema";
@@ -6,11 +6,12 @@ import type { Board, CardId, ColumnId } from "@/schemas/board-schema";
 type BoardViewProps = {
   board: Board;
   onMoveCard: (cardId: CardId, targetColumnId: ColumnId) => void;
-  onAddCard: (columnId: ColumnId, input: AddCardInput) => void;
+  onAddCard: (columnId: ColumnId, input: CardFormValues) => void;
+  onUpdateCard: (cardId: CardId, input: CardFormValues) => void;
   onAddColumn: (input: AddColumnInput) => void;
 };
 
-function BoardView({ board, onMoveCard, onAddCard, onAddColumn }: BoardViewProps) {
+function BoardView({ board, onMoveCard, onAddCard, onUpdateCard, onAddColumn }: BoardViewProps) {
   return (
     <main className="flex min-h-dvh flex-col sm:h-dvh">
       <header className="border-b border-line px-4 py-4 sm:px-6">
@@ -32,7 +33,8 @@ function BoardView({ board, onMoveCard, onAddCard, onAddColumn }: BoardViewProps
               onMoveRight={(cardId) => {
                 if (next) onMoveCard(cardId, next.id);
               }}
-              onAddCard={(input) => onAddCard(column.id, input)}
+              onAddCard={onAddCard}
+              onUpdateCard={onUpdateCard}
             />
           );
         })}

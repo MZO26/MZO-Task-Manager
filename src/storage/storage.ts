@@ -21,30 +21,30 @@ import z from "zod";
 async function getBoard(id: BoardId): Promise<Result<Board, string>> {
   const validId = validation(BoardIdSchema, id);
   if (!validId.success) {
-    return { success: false, error: ERROR_MESSAGES.GET };
+    return { success: false, error: ERROR_MESSAGES.CONTENT_GET };
   }
   try {
     const [meta, content] = await db.transaction("r", db.boardMeta, db.boardContent, () =>
       Promise.all([db.boardMeta.get(validId.data), db.boardContent.get(validId.data)]),
     );
     if (!meta || !content) {
-      return { success: false, error: ERROR_MESSAGES.NOT_FOUND };
+      return { success: false, error: ERROR_MESSAGES.CONTENT_NOT_FOUND };
     }
     const valid = validation(BoardSchema, { ...meta, ...content });
     if (!valid.success) {
-      return { success: false, error: ERROR_MESSAGES.GET };
+      return { success: false, error: ERROR_MESSAGES.VALIDATION };
     }
     return { success: true, data: valid.data };
   } catch (error) {
     console.error("[getBoard]:", error);
-    return { success: false, error: ERROR_MESSAGES.GET };
+    return { success: false, error: ERROR_MESSAGES.UNKNOWN };
   }
 }
 
 async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, string>> {
   const valid = validation(CreateBoardSchema, payload);
   if (!valid.success) {
-    return { success: false, error: ERROR_MESSAGES.CREATE };
+    return { success: false, error: ERROR_MESSAGES.CONTENT_CREATE };
   }
   const now = new Date().toISOString();
   const id = createBoardId();
@@ -67,7 +67,7 @@ async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, s
     return { success: true, data: { ...meta, ...content } };
   } catch (error) {
     console.error("[createBoard]:", error);
-    return { success: false, error: ERROR_MESSAGES.CREATE };
+    return { success: false, error: ERROR_MESSAGES.CONTENT_CREATE };
   }
 }
 
@@ -76,7 +76,7 @@ async function updateBoard(
 ): Promise<Result<Partial<BoardMeta>, string>> {
   const valid = validation(UpdateBoardSchema, payload);
   if (!valid.success) {
-    return { success: false, error: ERROR_MESSAGES.UPDATE };
+    return { success: false, error: ERROR_MESSAGES.VALIDATION };
   }
   const now = new Date().toISOString();
   const { id, title, columns } = valid.data;
@@ -94,19 +94,19 @@ async function updateBoard(
       return count;
     });
     if (updatedCount === 0) {
-      return { success: false, error: ERROR_MESSAGES.NOT_FOUND };
+      return { success: false, error: ERROR_MESSAGES.CONTENT_NOT_FOUND };
     }
     return { success: true, data: { id, ...metaChanges } };
   } catch (error) {
     console.error("[updateBoard]:", error);
-    return { success: false, error: ERROR_MESSAGES.UPDATE };
+    return { success: false, error: ERROR_MESSAGES.UNKNOWN };
   }
 }
 
 async function deleteBoard(id: BoardId): Promise<Result<BoardId, string>> {
   const validId = validation(BoardIdSchema, id);
   if (!validId.success) {
-    return { success: false, error: ERROR_MESSAGES.DELETE };
+    return { success: false, error: ERROR_MESSAGES.VALIDATION };
   }
   try {
     await db.transaction("rw", db.boardMeta, db.boardContent, async () => {
@@ -116,7 +116,7 @@ async function deleteBoard(id: BoardId): Promise<Result<BoardId, string>> {
     return { success: true, data: validId.data };
   } catch (error) {
     console.error("[deleteBoard]:", error);
-    return { success: false, error: ERROR_MESSAGES.DELETE };
+    return { success: false, error: ERROR_MESSAGES.CONTENT_DELETE };
   }
 }
 
@@ -125,12 +125,12 @@ async function listBoards(): Promise<Result<BoardMeta[], string>> {
     const listedBoards = await db.boardMeta.orderBy("updated_at").reverse().toArray();
     const valid = validation(z.array(BoardMetaSchema), listedBoards);
     if (!valid.success) {
-      return { success: false, error: ERROR_MESSAGES.LIST };
+      return { success: false, error: ERROR_MESSAGES.VALIDATION };
     }
     return { success: true, data: valid.data };
   } catch (error) {
     console.error("[listBoards]:", error);
-    return { success: false, error: ERROR_MESSAGES.LIST };
+    return { success: false, error: ERROR_MESSAGES.UNKNOWN };
   }
 }
 

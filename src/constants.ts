@@ -1,10 +1,13 @@
 const ERROR_MESSAGES = {
-  GET: "Failed to get doc",
-  LIST: "Failed to get all docs",
-  NOT_FOUND: "Doc not found",
-  CREATE: "Failed to create new doc",
-  UPDATE: "Failed to update doc",
-  DELETE: "Failed to delete doc",
+  CONTENT_GET: "Failed to get board content",
+  CONTENT_NOT_FOUND: "Board content not found",
+  CONTENT_SAVE: "Failed to save board content",
+  CONTENT_CREATE: "Failed to create board content",
+  CONTENT_DELETE: "Failed to delete board content",
+  COLUMN_NOT_FOUND: "Column not found",
+  CARD_NOT_FOUND: "Card not found",
+  VALIDATION: "Validation failed",
+  UNKNOWN: "Unknown error",
 } as const;
 
 const UNTITLED = "Untitled";

@@ -1,7 +1,14 @@
-import type { AddCardInput } from "@/AddCardForm";
+import type { CardFormValues } from "@/AddCardForm";
 import type { AddColumnInput } from "@/AddColumnForm";
+import { ERROR_MESSAGES } from "@/constants";
 import { validation } from "@/helpers";
-import { type Board, BoardSchema, type CardId, type ColumnId } from "@/schemas/board-schema";
+import {
+  type Board,
+  BoardSchema,
+  type CardId,
+  type CardInput,
+  type ColumnId,
+} from "@/schemas/board-schema";
 import type { Result } from "@/types";
 
 function addColumn(board: Board, input: AddColumnInput): Result<Board> {
@@ -18,7 +25,27 @@ function addColumn(board: Board, input: AddColumnInput): Result<Board> {
   });
 }
 
-function addCard(board: Board, columnId: ColumnId, input: AddCardInput): Result<Board> {
+function updateCard(board: Board, cardId: CardId, input: CardInput): Result<Board> {
+  const cardExists = board.columns.some((col) => col.cards.some((card) => card.id === cardId));
+  if (!cardExists) {
+    return { success: false, error: new Error(ERROR_MESSAGES.CARD_NOT_FOUND) };
+  }
+  const now = new Date().toISOString();
+  return validation(BoardSchema, {
+    ...board,
+    updated_at: now,
+    columns: board.columns.map((col) =>
+      col.cards.some((card) => card.id === cardId)
+        ? {
+            ...col,
+            cards: col.cards.map((card) => (card.id === cardId ? { ...card, ...input } : card)),
+          }
+        : col,
+    ),
+  });
+}
+
+function addCard(board: Board, columnId: ColumnId, input: CardFormValues): Result<Board> {
   if (!board.columns.some((column) => column.id === columnId)) {
     return { success: false, error: new Error("Column Id does not exist.") };
   }
@@ -59,4 +86,4 @@ function moveCard(board: Board, cardId: CardId, targetId: ColumnId): Result<Boar
   });
 }
 
-export { addCard, addColumn, moveCard };
+export { addCard, addColumn, moveCard, updateCard };

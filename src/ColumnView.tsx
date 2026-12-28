@@ -1,6 +1,8 @@
-import { AddCardForm, type AddCardInput } from "@/AddCardForm";
+import { CardForm, type CardFormValues } from "@/AddCardForm";
 import { CardItem } from "@/CardItem";
-import { type CardId, type Column } from "@/schemas/board-schema";
+import { type CardId, type Column, type ColumnId } from "@/schemas/board-schema";
+import { Plus } from "lucide-react";
+import { useState } from "react";
 
 type ColumnViewProps = {
   column: Column;
@@ -8,7 +10,8 @@ type ColumnViewProps = {
   canMoveRight: boolean;
   onMoveLeft: (cardId: CardId) => void;
   onMoveRight: (cardId: CardId) => void;
-  onAddCard: (input: AddCardInput) => void;
+  onAddCard: (columnId: ColumnId, input: CardFormValues) => void;
+  onUpdateCard: (cardId: CardId, input: CardFormValues) => void;
 };
 
 function ColumnView({
@@ -18,39 +21,46 @@ function ColumnView({
   onMoveLeft,
   onMoveRight,
   onAddCard,
+  onUpdateCard,
 }: ColumnViewProps) {
-  const headingId = `column-title-${column.id}`;
-
+  const [isAdding, setIsAdding] = useState(false);
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex w-full flex-col gap-3 rounded-xl bg-surface p-3 sm:max-h-full sm:w-72 sm:shrink-0"
-    >
-      <header className="flex items-center justify-between px-1">
-        <h2 id={headingId} className="text-sm font-semibold text-ink">
-          {column.title}
-        </h2>
-        <span className="text-xs tabular-nums text-muted">{column.cards.length}</span>
-      </header>
-
-      {column.cards.length === 0 ? (
-        <p className="px-1 py-4 text-center text-sm text-muted">No cards yet.</p>
-      ) : (
-        <div className="flex flex-col gap-2 sm:min-h-0 sm:overflow-y-auto">
-          {column.cards.map((card) => (
-            <CardItem
-              key={card.id}
-              card={card}
-              canMoveLeft={canMoveLeft}
-              canMoveRight={canMoveRight}
-              onMoveLeft={onMoveLeft}
-              onMoveRight={onMoveRight}
-            />
-          ))}
-        </div>
-      )}
-
-      <AddCardForm onAddCard={onAddCard} />
+    <section className="flex w-72 shrink-0 flex-col rounded-lg border border-line bg-surface p-3">
+      <h2 className="mb-3 font-semibold text-ink">{column.title}</h2>
+      <ul className="flex flex-1 flex-col gap-2 overflow-y-auto">
+        {column.cards.map((card) => (
+          <CardItem
+            key={card.id}
+            card={card}
+            canMoveLeft={canMoveLeft}
+            canMoveRight={canMoveRight}
+            onMoveLeft={onMoveLeft}
+            onMoveRight={onMoveRight}
+            onUpdate={onUpdateCard}
+          />
+        ))}
+      </ul>
+      <div className="mt-3">
+        {isAdding ? (
+          <CardForm
+            mode="create"
+            onSubmit={(values) => {
+              onAddCard(column.id, values);
+              setIsAdding(false);
+            }}
+            onCancel={() => setIsAdding(false)}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsAdding(true)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1 rounded-md text-sm text-muted hover:bg-card hover:text-ink sm:min-h-8 focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Plus aria-hidden="true" className="size-4" />
+            Add card
+          </button>
+        )}
+      </div>
     </section>
   );
 }

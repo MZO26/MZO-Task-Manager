@@ -1,12 +1,13 @@
-import type { AddCardInput } from "@/AddCardForm";
+import type { CardFormValues } from "@/AddCardForm";
 import type { AddColumnInput } from "@/AddColumnForm";
-import { addCard, addColumn, moveCard } from "@/board-actions";
+import { addCard, addColumn, moveCard, updateCard } from "@/board-actions";
 import { BoardView } from "@/BoardView";
 import {
   type Board,
   type BoardId,
   BoardSchema,
   type CardId,
+  type CardInput,
   type ColumnId,
 } from "@/schemas/board-schema";
 import { Sidebar } from "@/Sidebar";
@@ -64,7 +65,21 @@ function App() {
     });
   };
 
-  const handleAddCard = (columnId: ColumnId, input: AddCardInput) => {
+  const handleUpdateCard = (cardId: CardId, input: CardInput) => {
+    if (!activeBoardId) return;
+    setBoards((prev) => {
+      const current = prev.find((b) => b.id === activeBoardId);
+      if (!current) return prev;
+      const result = updateCard(current, cardId, input);
+      if (!result.success) {
+        console.error("[addColumn] Error:", result.error);
+        return prev;
+      }
+      return prev.map((b) => (b.id === current.id ? result.data : b));
+    });
+  };
+
+  const handleAddCard = (columnId: ColumnId, input: CardFormValues) => {
     if (!activeBoardId) return;
     setBoards((prev) => {
       const current = prev.find((b) => b.id === activeBoardId);
@@ -103,6 +118,7 @@ function App() {
             board={activeBoard}
             onMoveCard={handleMoveCard}
             onAddCard={handleAddCard}
+            onUpdateCard={handleUpdateCard}
             onAddColumn={handleAddColumn}
           />
         ) : (

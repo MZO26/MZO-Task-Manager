@@ -61,6 +61,12 @@ const UpdateBoardSchema = z.object({
   columns: z.array(ColumnSchema).optional(),
 });
 
+const CardInputSchema = CardSchema.pick({
+  title: true,
+  description: true,
+});
+
+type CardInput = z.infer<typeof CardInputSchema>;
 type BoardId = z.infer<typeof BoardIdSchema>;
 type ColumnId = z.infer<typeof ColumnIdSchema>;
 type CardId = z.infer<typeof CardIdSchema>;
@@ -112,6 +118,7 @@ export type {
   BoardMeta,
   Card,
   CardId,
+  CardInput,
   Column,
   ColumnId,
   CreateBoardPayload,

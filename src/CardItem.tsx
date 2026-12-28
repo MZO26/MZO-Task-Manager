@@ -1,6 +1,8 @@
+import { CardForm, type CardFormValues } from "@/AddCardForm";
 import { formatCreatedAt } from "@/date";
 import type { Card, CardId } from "@/schemas/board-schema";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { useState } from "react";
 
 type CardItemProps = {
   card: Card;
@@ -8,17 +10,48 @@ type CardItemProps = {
   canMoveRight: boolean;
   onMoveLeft: (cardId: CardId) => void;
   onMoveRight: (cardId: CardId) => void;
-  // onUpdate: (cardId: CardId, input: AddCardInput) => void;
+  onUpdate: (cardId: CardId, input: CardFormValues) => void;
 };
 
 const BUTTON_CLASS =
   "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded border border-line text-muted enabled:hover:bg-surface enabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8 sm:min-w-8";
 
-function CardItem({ card, canMoveLeft, canMoveRight, onMoveLeft, onMoveRight }: CardItemProps) {
+function CardItem({
+  card,
+  canMoveLeft,
+  canMoveRight,
+  onMoveLeft,
+  onMoveRight,
+  onUpdate,
+}: CardItemProps) {
+  const [isEditing, setIsEditing] = useState(false);
   const hasDescription = card.description.trim().length > 0;
+  if (isEditing) {
+    return (
+      <li className="rounded-md border border-accent bg-surface p-3">
+        <CardForm
+          mode="edit"
+          initialTitle={card.title}
+          initialDescription={card.description}
+          onSubmit={(values) => {
+            onUpdate(card.id, values);
+            setIsEditing(false);
+          }}
+          onCancel={() => setIsEditing(false)}
+        />
+      </li>
+    );
+  }
   return (
     <article className="flex flex-col gap-2 rounded-lg border border-line bg-card p-3 wrap-break-word">
-      <h3 className="font-medium text-ink">{card.title}</h3>
+      <button
+        type="button"
+        onClick={() => setIsEditing(true)}
+        aria-label={`Edit card ${card.title}`}
+        className="w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <h3 className="font-medium text-ink">{card.title}</h3>
+      </button>
       {hasDescription && <p className="text-sm whitespace-pre-line text-ink">{card.description}</p>}
       <footer className="flex items-center justify-between">
         <time dateTime={card.created_at} className="text-xs text-muted">
