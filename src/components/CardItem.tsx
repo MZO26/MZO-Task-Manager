@@ -1,7 +1,7 @@
-import { CardForm, type CardFormValues } from "@/AddCardForm";
-import { formatCreatedAt } from "@/date";
+import { CardForm, type CardFormValues } from "@/components/CardForm";
 import type { Card, CardId } from "@/schemas/board-schema";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { formatCreatedAt } from "@/utils/date";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 type CardItemProps = {
@@ -11,6 +11,7 @@ type CardItemProps = {
   onMoveLeft: (cardId: CardId) => void;
   onMoveRight: (cardId: CardId) => void;
   onUpdate: (cardId: CardId, input: CardFormValues) => void;
+  onDelete: (cardId: CardId) => void;
 };
 
 const BUTTON_CLASS =
@@ -23,6 +24,7 @@ function CardItem({
   onMoveLeft,
   onMoveRight,
   onUpdate,
+  onDelete,
 }: CardItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const hasDescription = card.description.trim().length > 0;
@@ -47,7 +49,6 @@ function CardItem({
       <button
         type="button"
         onClick={() => setIsEditing(true)}
-        aria-label={`Edit card ${card.title}`}
         className="w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-accent"
       >
         <h3 className="font-medium text-ink">{card.title}</h3>
@@ -60,7 +61,7 @@ function CardItem({
         <div className="flex gap-1">
           <button
             type="button"
-            aria-label="Move card to previous column"
+            title="Move card to previous column"
             disabled={!canMoveLeft}
             onClick={() => onMoveLeft(card.id)}
             className={BUTTON_CLASS}
@@ -70,7 +71,7 @@ function CardItem({
           </button>
           <button
             type="button"
-            aria-label="Move card to next column"
+            title="Move card to next column"
             disabled={!canMoveRight}
             onClick={() => onMoveRight(card.id)}
             className={BUTTON_CLASS}
@@ -78,6 +79,16 @@ function CardItem({
             <ArrowDown className="size-4 sm:hidden" />
             <ArrowRight className="hidden size-4 sm:block" />
           </button>
+          {!isEditing && (
+            <button
+              type="button"
+              title="Delete card"
+              onClick={() => onDelete(card.id)}
+              className={BUTTON_CLASS}
+            >
+              <Trash2 className="size-4" />
+            </button>
+          )}
         </div>
       </footer>
     </article>

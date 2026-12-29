@@ -1,5 +1,5 @@
 import { Plus, X } from "lucide-react";
-import { useId, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 
 type AddColumnInput = {
   title: string;
@@ -17,7 +17,6 @@ const BUTTON_CLASS =
 function AddColumnForm({ onAddColumn }: AddColumnProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState("");
-  const id = useId();
 
   const resetAndCloseForm = () => {
     setTitle("");
@@ -26,9 +25,9 @@ function AddColumnForm({ onAddColumn }: AddColumnProps) {
 
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) return;
-    onAddColumn({ title: trimmedTitle });
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    onAddColumn({ title: trimmed });
     resetAndCloseForm();
   };
 
@@ -38,7 +37,6 @@ function AddColumnForm({ onAddColumn }: AddColumnProps) {
         type="button"
         onClick={() => setIsOpen(true)}
         title="Add a column"
-        aria-label="Add column"
         className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-dashed border-line text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-9"
       >
         <Plus className="size-4" />
@@ -51,11 +49,8 @@ function AddColumnForm({ onAddColumn }: AddColumnProps) {
       className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3"
     >
       <div>
-        <label htmlFor={`${id}-title`} className="mb-1 block text-xs text-muted">
-          Title
-        </label>
+        <label className="mb-1 block text-xs text-muted">Title</label>
         <input
-          id={`${id}-title`}
           type="text"
           autoFocus
           maxLength={40}
@@ -73,7 +68,6 @@ function AddColumnForm({ onAddColumn }: AddColumnProps) {
           type="button"
           onClick={resetAndCloseForm}
           title="Cancel"
-          aria-label="Cancel"
           className={`${BUTTON_CLASS} text-muted hover:bg-card hover:text-ink`}
         >
           <X className="size-4" />
@@ -82,7 +76,6 @@ function AddColumnForm({ onAddColumn }: AddColumnProps) {
           type="submit"
           disabled={title.trim().length === 0}
           title="Adds a new column"
-          aria-label="Add column"
           className={`${BUTTON_CLASS} bg-accent text-on-accent enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40`}
         >
           <Plus className="size-4" />

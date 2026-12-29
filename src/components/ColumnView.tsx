@@ -1,5 +1,5 @@
-import { CardForm, type CardFormValues } from "@/AddCardForm";
-import { CardItem } from "@/CardItem";
+import { CardForm, type CardFormValues } from "@/components/CardForm";
+import { CardItem } from "@/components/CardItem";
 import { type CardId, type Column, type ColumnId } from "@/schemas/board-schema";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -12,6 +12,7 @@ type ColumnViewProps = {
   onMoveRight: (cardId: CardId) => void;
   onAddCard: (columnId: ColumnId, input: CardFormValues) => void;
   onUpdateCard: (cardId: CardId, input: CardFormValues) => void;
+  onDeleteCard: (cardId: CardId) => void;
 };
 
 function ColumnView({
@@ -22,6 +23,7 @@ function ColumnView({
   onMoveRight,
   onAddCard,
   onUpdateCard,
+  onDeleteCard,
 }: ColumnViewProps) {
   const [isAdding, setIsAdding] = useState(false);
   return (
@@ -37,6 +39,7 @@ function ColumnView({
             onMoveLeft={onMoveLeft}
             onMoveRight={onMoveRight}
             onUpdate={onUpdateCard}
+            onDelete={onDeleteCard}
           />
         ))}
       </ul>
@@ -56,7 +59,7 @@ function ColumnView({
             onClick={() => setIsAdding(true)}
             className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1 rounded-md text-sm text-muted hover:bg-card hover:text-ink sm:min-h-8 focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <Plus aria-hidden="true" className="size-4" />
+            <Plus className="size-4" />
             Add card
           </button>
         )}

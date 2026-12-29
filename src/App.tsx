@@ -1,16 +1,26 @@
-import type { CardFormValues } from "@/AddCardForm";
-import type { AddColumnInput } from "@/AddColumnForm";
-import { addCard, addColumn, moveCard, updateCard } from "@/board-actions";
-import { BoardView } from "@/BoardView";
 import {
+  addCard,
+  addColumn,
+  createNewBoard,
+  deleteBoard,
+  deleteCard,
+  moveCard,
+  updateBoard,
+  updateCard,
+} from "@/board-actions";
+import type { AddColumnInput } from "@/components/AddColumnForm";
+import { BoardView } from "@/components/BoardView";
+import type { CardFormValues } from "@/components/CardForm";
+import { Sidebar } from "@/components/Sidebar";
+import {
+  BoardSchema,
   type Board,
   type BoardId,
-  BoardSchema,
+  type BoardInput,
   type CardId,
   type CardInput,
   type ColumnId,
 } from "@/schemas/board-schema";
-import { Sidebar } from "@/Sidebar";
 import console from "console";
 import { useState } from "react";
 import z from "zod";
@@ -49,7 +59,35 @@ function App() {
   const [boards, setBoards] = useState<Board[]>(INITIAL_BOARDS);
   const [activeBoardId, setActiveBoardId] = useState<BoardId | null>(INITIAL_BOARDS[0]?.id ?? null);
 
-  const activeBoard = boards.find((b) => b.id === activeBoardId) ?? null;
+  const activeBoard = boards.find((b) => b.id === activeBoardId) ?? boards[0] ?? null;
+
+  const handleAddBoard = (input: BoardInput): void => {
+    const result = createNewBoard(input);
+    if (!result.success) {
+      console.error("[handleAddBoard] Error:", result.error);
+      return;
+    }
+    setBoards((prev) => [...prev, result.data]);
+    setActiveBoardId(result.data.id);
+  };
+
+  const handleUpdateBoard = (input: BoardInput): void => {
+    if (!activeBoard) return;
+    const result = updateBoard(activeBoard, input);
+    if (!result.success) {
+      console.error("[updateBoard] Error:", result.error);
+      return;
+    }
+    setBoards((prev) => prev.map((b) => (b.id === result.data.id ? result.data : b)));
+  };
+
+  const handleDeleteBoard = (): void => {
+    if (!activeBoard) return;
+    setBoards((prev) => {
+      const result = deleteBoard(prev, activeBoard.id);
+      return result.success ? result.data : prev;
+    });
+  };
 
   const handleAddColumn = (input: AddColumnInput) => {
     if (!activeBoardId) return;
@@ -72,7 +110,21 @@ function App() {
       if (!current) return prev;
       const result = updateCard(current, cardId, input);
       if (!result.success) {
-        console.error("[addColumn] Error:", result.error);
+        console.error("[updateCard] Error:", result.error);
+        return prev;
+      }
+      return prev.map((b) => (b.id === current.id ? result.data : b));
+    });
+  };
+
+  const handleDeleteCard = (cardId: CardId) => {
+    if (!activeBoardId) return;
+    setBoards((prev) => {
+      const current = prev.find((b) => b.id === activeBoardId);
+      if (!current) return prev;
+      const result = deleteCard(current, cardId);
+      if (!result.success) {
+        console.error("[deleteCard] Error:", result.error);
         return prev;
       }
       return prev.map((b) => (b.id === current.id ? result.data : b));
@@ -111,7 +163,12 @@ function App() {
   };
   return (
     <div className="flex min-h-dvh flex-col sm:h-dvh sm:flex-row">
-      <Sidebar boards={boards} activeBoardId={activeBoardId} onSelectBoard={handleSelectBoard} />
+      <Sidebar
+        boards={boards}
+        activeBoardId={activeBoardId ?? null}
+        onSelectBoard={handleSelectBoard}
+        onAddBoard={handleAddBoard}
+      />
       <div className="min-w-0 flex-1">
         {activeBoard ? (
           <BoardView
@@ -119,10 +176,15 @@ function App() {
             onMoveCard={handleMoveCard}
             onAddCard={handleAddCard}
             onUpdateCard={handleUpdateCard}
+            onDeleteCard={handleDeleteCard}
             onAddColumn={handleAddColumn}
+            onUpdateBoard={handleUpdateBoard}
+            onDeleteBoard={handleDeleteBoard}
           />
         ) : (
-          <p className="p-6 text-muted">No board selected.</p>
+          <main className="flex flex-1 items-center justify-center p-6 text-sm text-muted">
+            No boards yet. Create one in the sidebar.
+          </main>
         )}
       </div>
     </div>

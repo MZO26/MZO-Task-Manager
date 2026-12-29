@@ -1,5 +1,4 @@
 import { ERROR_MESSAGES } from "@/constants";
-import { validation } from "@/helpers";
 import {
   type Board,
   type BoardContent,
@@ -15,10 +14,11 @@ import {
   createBoardId,
 } from "@/schemas/board-schema";
 import { db } from "@/storage/db";
-import type { Result } from "@/types";
+import type { ErrorMessage, Result } from "@/types";
+import { validation } from "@/utils/helpers";
 import z from "zod";
 
-async function getBoard(id: BoardId): Promise<Result<Board, string>> {
+async function getBoard(id: BoardId): Promise<Result<Board, ErrorMessage>> {
   const validId = validation(BoardIdSchema, id);
   if (!validId.success) {
     return { success: false, error: ERROR_MESSAGES.CONTENT_GET };
@@ -41,7 +41,7 @@ async function getBoard(id: BoardId): Promise<Result<Board, string>> {
   }
 }
 
-async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, string>> {
+async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, ErrorMessage>> {
   const valid = validation(CreateBoardSchema, payload);
   if (!valid.success) {
     return { success: false, error: ERROR_MESSAGES.CONTENT_CREATE };
@@ -73,7 +73,7 @@ async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, s
 
 async function updateBoard(
   payload: UpdateBoardPayload,
-): Promise<Result<Partial<BoardMeta>, string>> {
+): Promise<Result<Partial<BoardMeta>, ErrorMessage>> {
   const valid = validation(UpdateBoardSchema, payload);
   if (!valid.success) {
     return { success: false, error: ERROR_MESSAGES.VALIDATION };
@@ -103,7 +103,7 @@ async function updateBoard(
   }
 }
 
-async function deleteBoard(id: BoardId): Promise<Result<BoardId, string>> {
+async function deleteBoard(id: BoardId): Promise<Result<BoardId, ErrorMessage>> {
   const validId = validation(BoardIdSchema, id);
   if (!validId.success) {
     return { success: false, error: ERROR_MESSAGES.VALIDATION };
@@ -120,7 +120,7 @@ async function deleteBoard(id: BoardId): Promise<Result<BoardId, string>> {
   }
 }
 
-async function listBoards(): Promise<Result<BoardMeta[], string>> {
+async function listBoards(): Promise<Result<BoardMeta[], ErrorMessage>> {
   try {
     const listedBoards = await db.boardMeta.orderBy("updated_at").reverse().toArray();
     const valid = validation(z.array(BoardMetaSchema), listedBoards);

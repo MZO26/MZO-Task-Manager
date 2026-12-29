@@ -31,5 +31,5 @@ const BOARD_ICON_KEYS = [
 const BoardIconSchema = z.enum(BOARD_ICON_KEYS);
 type BoardIconKey = z.infer<typeof BoardIconSchema>;
 
-export { BoardIconSchema };
+export { BOARD_ICON_KEYS, BoardIconSchema };
 export type { BoardIconKey };

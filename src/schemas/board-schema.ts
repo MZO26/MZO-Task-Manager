@@ -61,6 +61,11 @@ const UpdateBoardSchema = z.object({
   columns: z.array(ColumnSchema).optional(),
 });
 
+const BoardInputSchema = BoardSchema.pick({
+  title: true,
+  icon: true,
+});
+
 const CardInputSchema = CardSchema.pick({
   title: true,
   description: true,
@@ -77,6 +82,7 @@ type BoardContent = z.infer<typeof BoardContentSchema>;
 type Board = z.infer<typeof BoardSchema>;
 type CreateBoardPayload = z.input<typeof CreateBoardSchema>;
 type UpdateBoardPayload = z.input<typeof UpdateBoardSchema>;
+type BoardInput = z.infer<typeof BoardInputSchema>;
 
 function createBoardId(): BoardId {
   return BoardIdSchema.parse(crypto.randomUUID());
@@ -97,6 +103,7 @@ function isValidBoardId(id: unknown): id is BoardId {
 export {
   BoardContentSchema,
   BoardIdSchema,
+  BoardInputSchema,
   BoardMetaSchema,
   BoardSchema,
   CardIdSchema,
@@ -115,6 +122,7 @@ export type {
   Board,
   BoardContent,
   BoardId,
+  BoardInput,
   BoardMeta,
   Card,
   CardId,

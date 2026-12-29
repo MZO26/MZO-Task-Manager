@@ -1,0 +1,78 @@
+import { BoardForm } from "@/components/BoardForm";
+import { BOARD_ICONS } from "@/icons";
+import type { BoardId, BoardInput, BoardMeta } from "@/schemas/board-schema";
+import type { BoardIconKey } from "@/schemas/icon-schema";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+
+type SidebarProps = {
+  boards: BoardMeta[];
+  activeBoardId: BoardId | null;
+  onSelectBoard: (boardId: BoardId) => void;
+  onAddBoard: (input: BoardInput) => void;
+};
+
+const BOARD_BUTTON_CLASS =
+  "flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8 sm:w-full sm:justify-start sm:gap-2.5 sm:px-2.5";
+
+const BOARD_BUTTON_BASE =
+  "flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8 sm:w-full sm:justify-start sm:gap-2.5 sm:px-2.5";
+
+function Sidebar({ boards, activeBoardId, onSelectBoard, onAddBoard }: SidebarProps) {
+  const [isAdding, setIsAdding] = useState(false);
+
+  return (
+    <aside className="sticky bottom-0 order-last flex shrink-0 flex-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:static sm:order-first sm:w-52 sm:border-t-0 sm:border-r sm:pb-0">
+      {isAdding && (
+        <div className="border-b border-line p-3">
+          <BoardForm
+            mode="create"
+            onSubmit={(input) => {
+              onAddBoard(input);
+              setIsAdding(false);
+            }}
+            onCancel={() => setIsAdding(false)}
+          />
+        </div>
+      )}
+      <div className="flex items-center gap-1.5 p-2 sm:flex-1 sm:flex-col sm:items-stretch sm:overflow-y-auto sm:p-3">
+        <nav className="flex flex-1 justify-around gap-1.5 overflow-x-auto sm:flex-none sm:flex-col sm:justify-start sm:overflow-x-visible">
+          {boards.map((board) => {
+            const Icon = BOARD_ICONS[board.icon];
+            const isActive = board.id === activeBoardId;
+            return (
+              <button
+                key={board.id}
+                type="button"
+                title={board.title}
+                onClick={() => onSelectBoard(board.id)}
+                className={`${BOARD_BUTTON_BASE} ${
+                  isActive
+                    ? "bg-card text-ink ring-1 ring-line"
+                    : "text-muted hover:bg-card hover:text-ink"
+                }`}
+              >
+                <Icon className="size-5 shrink-0" />
+                <span className="hidden truncate text-sm sm:inline">{board.title}</span>
+              </button>
+            );
+          })}
+        </nav>
+        {!isAdding && (
+          <button
+            type="button"
+            title="Add board"
+            onClick={() => setIsAdding(true)}
+            className={BOARD_BUTTON_CLASS}
+          >
+            <Plus className="size-5 shrink-0" />
+            <span className="hidden text-sm sm:inline">Add board</span>
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+export { BOARD_ICONS, Sidebar };
+export type { BoardIconKey, SidebarProps };

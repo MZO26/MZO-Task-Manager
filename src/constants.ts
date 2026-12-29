@@ -8,6 +8,10 @@ const ERROR_MESSAGES = {
   CARD_NOT_FOUND: "Card not found",
   VALIDATION: "Validation failed",
   UNKNOWN: "Unknown error",
+  BOARD_CREATE: "Failed to create a board",
+  BOARD_UPDATE: "Failed to update board",
+  BOARD_DELETE: "Failed to delete board",
+  BOARD_NOT_FOUND: "Board not found",
 } as const;
 
 const UNTITLED = "Untitled";

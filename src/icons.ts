@@ -1,4 +1,4 @@
-import type { BoardIconKey } from "@/Sidebar";
+import type { BoardIconKey } from "@/components/Sidebar";
 import {
   BookOpen,
   Bookmark,
