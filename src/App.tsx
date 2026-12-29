@@ -1,13 +1,6 @@
-import {
-  addCard,
-  addColumn,
-  createNewBoard,
-  deleteBoard,
-  deleteCard,
-  moveCard,
-  updateBoard,
-  updateCard,
-} from "@/board-actions";
+import { createNewBoard, deleteBoard, updateBoard } from "@/board-actions";
+import { addCard, deleteCard, moveCard, updateCard } from "@/card-actions";
+import { addColumn, deleteColumn } from "@/column-actions";
 import type { AddColumnInput } from "@/components/AddColumnForm";
 import { BoardView } from "@/components/BoardView";
 import type { CardFormValues } from "@/components/CardForm";
@@ -21,6 +14,7 @@ import {
   type CardInput,
   type ColumnId,
 } from "@/schemas/board-schema";
+import type { Result } from "@/types";
 import console from "console";
 import { useState } from "react";
 import z from "zod";
@@ -61,6 +55,25 @@ function App() {
 
   const activeBoard = boards.find((b) => b.id === activeBoardId) ?? boards[0] ?? null;
 
+  const updateActiveBoard = (
+    label: string,
+    updater: (board: Board) => Result<Board, unknown>,
+  ): void => {
+    if (!activeBoard) return;
+    const targetBoardId = activeBoard.id;
+    setBoards((prev) =>
+      prev.map((b) => {
+        if (b.id !== targetBoardId) return b;
+        const result = updater(b);
+        if (!result.success) {
+          console.error(`[${label}] Error:`, result.error);
+          return b;
+        }
+        return result.data;
+      }),
+    );
+  };
+
   const handleAddBoard = (input: BoardInput): void => {
     const result = createNewBoard(input);
     if (!result.success) {
@@ -71,96 +84,48 @@ function App() {
     setActiveBoardId(result.data.id);
   };
 
-  const handleUpdateBoard = (input: BoardInput): void => {
-    if (!activeBoard) return;
-    const result = updateBoard(activeBoard, input);
-    if (!result.success) {
-      console.error("[updateBoard] Error:", result.error);
-      return;
-    }
-    setBoards((prev) => prev.map((b) => (b.id === result.data.id ? result.data : b)));
-  };
-
   const handleDeleteBoard = (): void => {
     if (!activeBoard) return;
+    const targetBoardId = activeBoard.id;
+    const currentIndex = boards.findIndex((b) => b.id === targetBoardId);
+    const nextActive =
+      currentIndex !== -1 ? (boards[currentIndex - 1] ?? boards[currentIndex + 1] ?? null) : null;
     setBoards((prev) => {
-      const result = deleteBoard(prev, activeBoard.id);
-      return result.success ? result.data : prev;
-    });
-  };
-
-  const handleAddColumn = (input: AddColumnInput) => {
-    if (!activeBoardId) return;
-    setBoards((prev) => {
-      const current = prev.find((b) => b.id === activeBoardId);
-      if (!current) return prev;
-      const result = addColumn(current, input);
+      const result = deleteBoard(prev, targetBoardId);
       if (!result.success) {
-        console.error("[addColumn] Error:", result.error);
+        console.error("[deleteBoard] Error:", result.error);
         return prev;
       }
-      return prev.map((b) => (b.id === current.id ? result.data : b));
+      return result.data;
     });
+    setActiveBoardId(nextActive?.id ?? null);
   };
 
-  const handleUpdateCard = (cardId: CardId, input: CardInput) => {
-    if (!activeBoardId) return;
-    setBoards((prev) => {
-      const current = prev.find((b) => b.id === activeBoardId);
-      if (!current) return prev;
-      const result = updateCard(current, cardId, input);
-      if (!result.success) {
-        console.error("[updateCard] Error:", result.error);
-        return prev;
-      }
-      return prev.map((b) => (b.id === current.id ? result.data : b));
-    });
-  };
-
-  const handleDeleteCard = (cardId: CardId) => {
-    if (!activeBoardId) return;
-    setBoards((prev) => {
-      const current = prev.find((b) => b.id === activeBoardId);
-      if (!current) return prev;
-      const result = deleteCard(current, cardId);
-      if (!result.success) {
-        console.error("[deleteCard] Error:", result.error);
-        return prev;
-      }
-      return prev.map((b) => (b.id === current.id ? result.data : b));
-    });
-  };
-
-  const handleAddCard = (columnId: ColumnId, input: CardFormValues) => {
-    if (!activeBoardId) return;
-    setBoards((prev) => {
-      const current = prev.find((b) => b.id === activeBoardId);
-      if (!current) return prev;
-      const result = addCard(current, columnId, input);
-      if (!result.success) {
-        console.error("[addCard] Error:", result.error);
-        return prev;
-      }
-      return prev.map((b) => (b.id === current.id ? result.data : b));
-    });
-  };
-
-  const handleMoveCard = (cardId: CardId, targetId: ColumnId) => {
-    if (!activeBoardId) return;
-    setBoards((prev) => {
-      const current = prev.find((b) => b.id === activeBoardId);
-      if (!current) return prev;
-      const result = moveCard(current, cardId, targetId);
-      if (!result.success) {
-        console.error("[moveCard] Error:", result.error);
-        return prev;
-      }
-      return prev.map((b) => (b.id === current.id ? result.data : b));
-    });
-  };
-  const handleSelectBoard = (boardId: BoardId) => {
+  const handleSelectBoard = (boardId: BoardId): void => {
     setActiveBoardId(boardId);
   };
+
+  const handleUpdateBoard = (input: BoardInput): void =>
+    updateActiveBoard("updateBoard", (b) => updateBoard(b, input));
+
+  const handleAddColumn = (input: AddColumnInput): void =>
+    updateActiveBoard("addColumn", (b) => addColumn(b, input));
+
+  const handleDeleteColumn = (columnId: ColumnId): void =>
+    updateActiveBoard("deleteColumn", (b) => deleteColumn(b, columnId));
+
+  const handleAddCard = (columnId: ColumnId, input: CardFormValues): void =>
+    updateActiveBoard("addCard", (b) => addCard(b, columnId, input));
+
+  const handleUpdateCard = (cardId: CardId, input: CardInput): void =>
+    updateActiveBoard("updateCard", (b) => updateCard(b, cardId, input));
+
+  const handleDeleteCard = (cardId: CardId): void =>
+    updateActiveBoard("deleteCard", (b) => deleteCard(b, cardId));
+
+  const handleMoveCard = (cardId: CardId, targetId: ColumnId): void =>
+    updateActiveBoard("moveCard", (b) => moveCard(b, cardId, targetId));
+
   return (
     <div className="flex min-h-dvh flex-col sm:h-dvh sm:flex-row">
       <Sidebar
@@ -180,6 +145,7 @@ function App() {
             onAddColumn={handleAddColumn}
             onUpdateBoard={handleUpdateBoard}
             onDeleteBoard={handleDeleteBoard}
+            onDeleteColumn={handleDeleteColumn}
           />
         ) : (
           <main className="flex flex-1 items-center justify-center p-6 text-sm text-muted">

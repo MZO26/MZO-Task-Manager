@@ -76,6 +76,7 @@ export default defineConfig([
         },
       ],
       "no-unassigned-vars": "error",
+      "no-self-compare": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         {

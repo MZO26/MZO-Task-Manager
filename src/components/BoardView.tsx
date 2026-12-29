@@ -15,6 +15,7 @@ type BoardViewProps = {
   onUpdateCard: (cardId: CardId, input: CardFormValues) => void;
   onDeleteCard: (cardId: CardId) => void;
   onAddColumn: (input: AddColumnInput) => void;
+  onDeleteColumn: (columnId: ColumnId) => void;
   onUpdateBoard: (input: BoardInput) => void;
   onDeleteBoard: () => void;
 };
@@ -28,6 +29,7 @@ function BoardView({
   onUpdateCard,
   onDeleteCard,
   onAddColumn,
+  onDeleteColumn,
   onUpdateBoard,
   onDeleteBoard,
 }: BoardViewProps) {
@@ -119,6 +121,7 @@ function BoardView({
               onDeleteCard={onDeleteCard}
               onAddCard={onAddCard}
               onUpdateCard={onUpdateCard}
+              onDeleteColumn={onDeleteColumn}
             />
           );
         })}
