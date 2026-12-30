@@ -1,4 +1,11 @@
-import type { AppState } from "@/schemas/app-state-schema";
+import type { AppState, Theme } from "@/schemas/app-state-schema";
+import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+
+const THEME_META: Record<Theme, { icon: LucideIcon; label: string }> = {
+  system: { icon: Monitor, label: "System" },
+  light: { icon: Sun, label: "Light" },
+  dark: { icon: Moon, label: "Dark" },
+};
 
 const ERROR_MESSAGES = {
   CONTENT_GET: "Failed to get board content",
@@ -32,4 +39,4 @@ const DEFAULT_APP_STATE: AppState = {
   theme: "dark",
 };
 
-export { DEBOUNCE_MS, DEFAULT_APP_STATE, ERROR_MESSAGES, UNTITLED };
+export { DEBOUNCE_MS, DEFAULT_APP_STATE, ERROR_MESSAGES, THEME_META, UNTITLED };

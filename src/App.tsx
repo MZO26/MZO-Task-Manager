@@ -5,6 +5,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { updateBoard } from "@/domain-actions/board-actions";
 import { addCard, deleteCard, moveCard, updateCard } from "@/domain-actions/card-actions";
 import { addColumn, deleteColumn, updateColumn } from "@/domain-actions/column-actions";
+import type { Theme } from "@/schemas/app-state-schema";
 import {
   type Board,
   type BoardId,
@@ -25,6 +26,7 @@ import {
 import type { Result } from "@/types";
 import console from "console";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useEffect } from "react";
 
 function App() {
   const appStateResult = useLiveQuery(() => getAppStateFromDB());
@@ -40,6 +42,28 @@ function App() {
     [resolvedBoardId],
   );
   const activeBoard = activeBoardResult?.success ? activeBoardResult.data : null;
+  const theme: Theme = appStateResult?.success ? appStateResult.data.theme : "system";
+  const NEXT_THEME: Record<Theme, Theme> = {
+    system: "light",
+    light: "dark",
+    dark: "system",
+  };
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "system") {
+      root.removeAttribute("data-theme");
+    } else {
+      root.setAttribute("data-theme", theme);
+    }
+  }, [theme]);
+  const handleCycleTheme = (): void => {
+    void (async () => {
+      const result = await updateAppStateInDB({ theme: NEXT_THEME[theme] });
+      if (!result.success) {
+        console.error("[cycleTheme] Save error:", result.error);
+      }
+    })();
+  };
   if (boardsResult === undefined || appStateResult === undefined) {
     return <div className="min-h-dvh" aria-busy="true" />;
   }
@@ -158,8 +182,10 @@ function App() {
       <Sidebar
         boards={boardMetas}
         activeBoardId={activeBoardId ?? null}
+        theme={theme}
         onSelectBoard={handleSelectBoard}
         onAddBoard={handleAddBoard}
+        onCycleTheme={handleCycleTheme}
       />
       <div className="min-w-0 flex-1">
         {isLoadingBoard ? (

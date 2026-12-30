@@ -1,4 +1,6 @@
 import { BoardForm } from "@/components/BoardForm";
+import { THEME_META } from "@/constants";
+import type { Theme } from "@/schemas/app-state-schema";
 import type { BoardId, BoardInput, BoardMeta } from "@/schemas/board-schema";
 import type { BoardIconKey } from "@/schemas/icon-schema";
 import { BOARD_ICONS } from "@/utils/icons";
@@ -8,8 +10,10 @@ import { useState } from "react";
 type SidebarProps = {
   boards: BoardMeta[];
   activeBoardId: BoardId | null;
+  theme: Theme;
   onSelectBoard: (boardId: BoardId) => void;
   onAddBoard: (input: BoardInput) => void;
+  onCycleTheme: () => void;
 };
 
 const BOARD_BUTTON_CLASS =
@@ -18,8 +22,16 @@ const BOARD_BUTTON_CLASS =
 const BOARD_BUTTON_BASE =
   "flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8 sm:w-full sm:justify-start sm:gap-2.5 sm:px-2.5";
 
-function Sidebar({ boards, activeBoardId, onSelectBoard, onAddBoard }: SidebarProps) {
+function Sidebar({
+  boards,
+  theme,
+  activeBoardId,
+  onSelectBoard,
+  onAddBoard,
+  onCycleTheme,
+}: SidebarProps) {
   const [isAdding, setIsAdding] = useState(false);
+  const { icon: ThemeIcon, label: themeLabel } = THEME_META[theme];
   return (
     <aside className="sticky bottom-0 order-last flex shrink-0 flex-col border-t border-line bg-surface sm:static sm:order-first sm:w-54 sm:border-t-0 sm:border-r sm:pb-0">
       {isAdding && (
@@ -68,6 +80,17 @@ function Sidebar({ boards, activeBoardId, onSelectBoard, onAddBoard }: SidebarPr
             <span className="hidden text-sm sm:inline">Add board</span>
           </button>
         )}
+
+        <button
+          type="button"
+          title={`Theme: ${themeLabel}`}
+          aria-label={`Switch theme (current: ${themeLabel})`}
+          onClick={onCycleTheme}
+          className={`${BOARD_BUTTON_CLASS} col-start-1 row-start-1 sm:mt-auto`}
+        >
+          <ThemeIcon className="size-5 shrink-0" />
+          <span className="hidden text-sm sm:inline">{themeLabel}</span>
+        </button>
       </div>
     </aside>
   );

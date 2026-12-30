@@ -180,6 +180,7 @@ async function updateAppStateInDB(
         const nextState: AppState = {
           ...baseResult.data,
           ...(valid.data.activeId !== undefined ? { activeId: valid.data.activeId } : {}),
+          ...(valid.data.theme !== undefined ? { theme: valid.data.theme } : {}),
         };
         await db.appState.put(nextState);
         return { success: true, data: nextState };
