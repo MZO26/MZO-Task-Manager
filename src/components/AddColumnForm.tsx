@@ -37,7 +37,7 @@ function AddColumnForm({ onAddColumn }: AddColumnProps) {
         type="button"
         onClick={() => setIsOpen(true)}
         title="Add a column"
-        className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-dashed border-line text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-9"
+        className="mx-auto flex min-h-11 w-72 shrink-0 self-start cursor-pointer items-center justify-center rounded-lg border border-dashed border-line text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-9"
       >
         <Plus className="size-4" />
       </button>

@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: light-dark(#f4f6f9, #16181e);
-  --color-surface: light-dark(#e9edf3, #1d2028);
-  --color-card: light-dark(#fafbfd, #262a34);
-  --color-ink: light-dark(#212631, #dfe3ec);
-  --color-muted: light-dark(#5f6777, #949cad);
-  --color-line: light-dark(#d6dce6, #343947);
-  --color-accent: light-dark(#5162c4, #8998eb);
-  --color-on-accent: light-dark(#ffffff, #151821);
-  --color-danger: light-dark(#bd444b, #e5787e);
+  --color-canvas: light-dark(#f2f5f8, #191d24);
+  --color-surface: light-dark(#e6ebf1, #212630);
+  --color-card: light-dark(#fafbfd, #2a303c);
+  --color-ink: light-dark(#242933, #e2e7f0);
+  --color-muted: light-dark(#5c6678, #919bad);
+  --color-line: light-dark(#d3dbe5, #373f4e);
+  --color-accent: light-dark(#3b7699, #7eb6d4);
+  --color-on-accent: light-dark(#fafbfd, #141920);
+  --color-danger: light-dark(#bf4b54, #e0767e);
 }
 
 @layer base {

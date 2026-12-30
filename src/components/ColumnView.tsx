@@ -21,8 +21,10 @@ type ColumnViewProps = {
 
 type HeaderMode = "view" | "edit" | "confirm-delete";
 
-const COLUMN_BUTTON_CLASS =
-  "flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8 sm:min-w-8";
+const COLUMN_BUTTON_BASE =
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent sm:size-8";
+
+const COLUMN_BUTTON_CLASS = `${COLUMN_BUTTON_BASE} text-muted hover:bg-card hover:text-ink`;
 
 function ColumnView({
   column,
@@ -45,7 +47,7 @@ function ColumnView({
     setHeaderMode("edit");
   };
 
-  const handleSubmit = (e: React.FormEvent): void => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>): void => {
     e.preventDefault();
     const trimmed = editTitle.trim();
     if (trimmed.length === 0) return;
@@ -55,9 +57,15 @@ function ColumnView({
 
   return (
     <section className="flex w-72 shrink-0 flex-col rounded-lg border border-line bg-surface p-3">
-      <div className="mb-3 flex min-h-8 items-center justify-between gap-2">
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-1.5 sm:min-h-8">
         {headerMode === "edit" ? (
-          <form onSubmit={handleSubmit} className="flex min-w-0 flex-1 items-center gap-1">
+          <form
+            onSubmit={handleSubmit}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setHeaderMode("view");
+            }}
+            className="flex min-w-0 flex-1 items-center gap-1.5"
+          >
             <input
               type="text"
               autoFocus
@@ -65,14 +73,12 @@ function ColumnView({
               placeholder="Column title"
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setHeaderMode("view");
-              }}
-              className={`${FIELD_CLASS} min-w-0 flex-1 px-2 py-1 text-sm`}
+              className={`${FIELD_CLASS} min-h-11 min-w-0 flex-1 px-2 py-1 text-sm sm:min-h-8`}
             />
             <button
               type="button"
               title="Cancel"
+              aria-label="Cancel"
               onClick={() => setHeaderMode("view")}
               className={COLUMN_BUTTON_CLASS}
             >
@@ -81,8 +87,9 @@ function ColumnView({
             <button
               type="submit"
               title="Save title"
+              aria-label="Save title"
               disabled={editTitle.trim().length === 0}
-              className={`${COLUMN_BUTTON_CLASS} text-accent disabled:cursor-not-allowed disabled:opacity-40`}
+              className={`${COLUMN_BUTTON_BASE} bg-accent text-on-accent enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40`}
             >
               <Check className="size-4" />
             </button>
@@ -93,16 +100,17 @@ function ColumnView({
               type="button"
               title="Edit column title"
               onClick={handleStartEdit}
-              className="min-w-0 flex-1 cursor-pointer rounded-md text-left hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center rounded-md px-1.5 text-left text-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8"
             >
-              <h2 className="truncate font-semibold text-ink">{column.title}</h2>
+              <h2 className="truncate font-semibold">{column.title}</h2>
             </button>
 
             {headerMode === "confirm-delete" ? (
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   title="Cancel"
+                  aria-label="Cancel delete"
                   onClick={() => setHeaderMode("view")}
                   className={COLUMN_BUTTON_CLASS}
                 >
@@ -111,8 +119,9 @@ function ColumnView({
                 <button
                   type="button"
                   title="Confirm delete"
+                  aria-label="Confirm delete"
                   onClick={() => onDeleteColumn(column.id)}
-                  className={`${COLUMN_BUTTON_CLASS} text-red-500 hover:text-red-400`}
+                  className={`${COLUMN_BUTTON_BASE} text-danger hover:bg-danger/15`}
                 >
                   <Check className="size-4" />
                 </button>
@@ -121,6 +130,7 @@ function ColumnView({
               <button
                 type="button"
                 title="Delete column"
+                aria-label="Delete column"
                 onClick={() => setHeaderMode("confirm-delete")}
                 className={COLUMN_BUTTON_CLASS}
               >
@@ -160,7 +170,7 @@ function ColumnView({
           <button
             type="button"
             onClick={() => setIsAddingCard(true)}
-            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1 rounded-md text-sm text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8"
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm text-muted hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8"
           >
             <Plus className="size-4" />
             Add card

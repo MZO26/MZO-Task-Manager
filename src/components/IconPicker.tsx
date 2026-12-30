@@ -7,13 +7,13 @@ type IconPickerProps = {
 };
 
 const ICON_BUTTON_CLASS =
-  "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-8 sm:min-w-8";
+  "flex size-11 cursor-pointer items-center justify-center rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-8";
 
 function IconPicker({ value, onChange }: IconPickerProps) {
   return (
     <fieldset>
-      <legend className="mb-1 w-full text-center text-xs text-muted">Icons</legend>
-      <div className="flex flex-wrap gap-1.5 justify-center overflow-auto p-1.5">
+      <legend className="mb-1.5 px-1 text-xs font-medium text-muted">Icons</legend>
+      <div className="grid max-h-52 grid-cols-4 place-items-center gap-1.5 overflow-y-auto p-1 sm:grid-cols-5">
         {BOARD_ICON_KEYS.map((iconKey) => {
           const IconComponent = BOARD_ICONS[iconKey];
           const isSelected = value === iconKey;
@@ -23,10 +23,12 @@ function IconPicker({ value, onChange }: IconPickerProps) {
               type="button"
               onClick={() => onChange(iconKey)}
               title={iconKey}
+              aria-label={iconKey}
+              aria-pressed={isSelected}
               className={`${ICON_BUTTON_CLASS} ${
                 isSelected
                   ? "border-accent bg-accent text-on-accent"
-                  : "border-line bg-card text-muted hover:text-ink"
+                  : "border-line bg-card text-muted hover:border-accent hover:text-ink"
               }`}
             >
               <IconComponent className="size-4" />

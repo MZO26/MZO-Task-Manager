@@ -5,7 +5,7 @@ import { ColumnView } from "@/components/ColumnView";
 import type { Board, BoardInput, CardId, ColumnId } from "@/schemas/board-schema";
 import { BOARD_ICONS } from "@/utils/icons";
 import { HEADER_BUTTON_CLASS } from "@/utils/style-constants";
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 type BoardViewProps = {
@@ -56,7 +56,14 @@ function BoardView({
         ) : (
           <div className="flex items-center gap-2">
             <BoardIcon className="size-5 shrink-0 text-muted" />
-            <h1 className="truncate text-xl font-semibold text-ink">{board.title}</h1>
+            <button
+              type="button"
+              onClick={() => setHeaderMode("edit")}
+              title="Edit board"
+              className="flex min-h-11 min-w-0 cursor-pointer items-center rounded-md px-1.5 text-left text-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8"
+            >
+              <h1 className="truncate text-xl font-semibold text-ink">{board.title}</h1>
+            </button>
             {headerMode === "confirm-delete" ? (
               <>
                 <button
@@ -80,24 +87,14 @@ function BoardView({
                 </button>
               </>
             ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setHeaderMode("edit")}
-                  title="Edit board"
-                  className={HEADER_BUTTON_CLASS}
-                >
-                  <Pencil className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHeaderMode("confirm-delete")}
-                  title="Delete board"
-                  className={HEADER_BUTTON_CLASS}
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => setHeaderMode("confirm-delete")}
+                title="Delete board"
+                className={HEADER_BUTTON_CLASS}
+              >
+                <Trash2 className="size-4" />
+              </button>
             )}
           </div>
         )}
