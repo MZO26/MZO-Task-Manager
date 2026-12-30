@@ -17,6 +17,20 @@ function addColumn(board: Board, input: AddColumnInput): Result<Board> {
   });
 }
 
+function updateColumn(board: Board, columnId: ColumnId, input: AddColumnInput): Result<Board> {
+  if (!board.columns.some((c) => c.id === columnId)) {
+    return { success: false, error: new Error("Column Id does not exist.") };
+  }
+  const now = new Date().toISOString();
+  return validation(BoardSchema, {
+    ...board,
+    updated_at: now,
+    columns: board.columns.map((c) =>
+      c.id === columnId ? { ...c, ...input, title: input.title.trim() } : c,
+    ),
+  });
+}
+
 function deleteColumn(board: Board, columnId: ColumnId): Result<Board> {
   if (!board.columns.some((column) => column.id === columnId)) {
     return { success: false, error: new Error("Column Id does not exist.") };
@@ -30,4 +44,4 @@ function deleteColumn(board: Board, columnId: ColumnId): Result<Board> {
   });
 }
 
-export { addColumn, deleteColumn };
+export { addColumn, deleteColumn, updateColumn };

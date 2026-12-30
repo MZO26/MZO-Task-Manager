@@ -1,12 +1,11 @@
-import { createNewBoard, deleteBoard, updateBoard } from "@/board-actions";
-import { addCard, deleteCard, moveCard, updateCard } from "@/card-actions";
-import { addColumn, deleteColumn } from "@/column-actions";
 import type { AddColumnInput } from "@/components/AddColumnForm";
 import { BoardView } from "@/components/BoardView";
 import type { CardFormValues } from "@/components/CardForm";
 import { Sidebar } from "@/components/Sidebar";
+import { updateBoard } from "@/domain-actions/board-actions";
+import { addCard, deleteCard, moveCard, updateCard } from "@/domain-actions/card-actions";
+import { addColumn, deleteColumn, updateColumn } from "@/domain-actions/column-actions";
 import {
-  BoardSchema,
   type Board,
   type BoardId,
   type BoardInput,
@@ -14,95 +13,120 @@ import {
   type CardInput,
   type ColumnId,
 } from "@/schemas/board-schema";
+import {
+  createBoardInDB,
+  deleteBoardFromDB,
+  getAppStateFromDB,
+  getBoardFromDB,
+  listBoardsFromDB,
+  updateAppStateInDB,
+  updateBoardInDB,
+} from "@/storage/storage";
 import type { Result } from "@/types";
 import console from "console";
-import { useState } from "react";
-import z from "zod";
-
-const now = new Date().toISOString();
-
-const INITIAL_BOARDS: Board[] = z.array(BoardSchema).parse([
-  {
-    id: crypto.randomUUID(),
-    title: "MZO-Manager",
-    icon: "kanban",
-    created_at: now,
-    updated_at: now,
-    columns: [
-      {
-        id: crypto.randomUUID(),
-        title: "To Do",
-        cards: [
-          {
-            id: crypto.randomUUID(),
-            title: "Test",
-            description: "Test description.",
-            created_at: now,
-          },
-        ],
-      },
-      {
-        id: crypto.randomUUID(),
-        title: "Done",
-      },
-    ],
-  },
-]);
+import { useLiveQuery } from "dexie-react-hooks";
 
 function App() {
-  const [boards, setBoards] = useState<Board[]>(INITIAL_BOARDS);
-  const [activeBoardId, setActiveBoardId] = useState<BoardId | null>(INITIAL_BOARDS[0]?.id ?? null);
-
-  const activeBoard = boards.find((b) => b.id === activeBoardId) ?? boards[0] ?? null;
+  const appStateResult = useLiveQuery(() => getAppStateFromDB());
+  const boardsResult = useLiveQuery(async () => await listBoardsFromDB());
+  const boardMetas = boardsResult?.success ? boardsResult.data : [];
+  const activeBoardId = appStateResult?.success ? appStateResult.data.activeId : null;
+  const resolvedBoardId =
+    activeBoardId && boardMetas.some((b) => b.id === activeBoardId)
+      ? activeBoardId
+      : (boardMetas[0]?.id ?? null);
+  const activeBoardResult = useLiveQuery(
+    async () => (resolvedBoardId ? await getBoardFromDB(resolvedBoardId) : null),
+    [resolvedBoardId],
+  );
+  const activeBoard = activeBoardResult?.success ? activeBoardResult.data : null;
+  if (boardsResult === undefined || appStateResult === undefined) {
+    return <div className="min-h-dvh" aria-busy="true" />;
+  }
+  if (!boardsResult.success) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center p-6 text-sm text-muted">
+        {boardsResult.error}
+      </div>
+    );
+  }
+  const isLoadingBoard = resolvedBoardId !== null && activeBoardResult === undefined;
 
   const updateActiveBoard = (
     label: string,
     updater: (board: Board) => Result<Board, unknown>,
   ): void => {
-    if (!activeBoard) return;
-    const targetBoardId = activeBoard.id;
-    setBoards((prev) =>
-      prev.map((b) => {
-        if (b.id !== targetBoardId) return b;
-        const result = updater(b);
-        if (!result.success) {
-          console.error(`[${label}] Error:`, result.error);
-          return b;
-        }
-        return result.data;
-      }),
-    );
-  };
-
-  const handleAddBoard = (input: BoardInput): void => {
-    const result = createNewBoard(input);
-    if (!result.success) {
-      console.error("[handleAddBoard] Error:", result.error);
-      return;
-    }
-    setBoards((prev) => [...prev, result.data]);
-    setActiveBoardId(result.data.id);
-  };
-
-  const handleDeleteBoard = (): void => {
-    if (!activeBoard) return;
-    const targetBoardId = activeBoard.id;
-    const currentIndex = boards.findIndex((b) => b.id === targetBoardId);
-    const nextActive =
-      currentIndex !== -1 ? (boards[currentIndex - 1] ?? boards[currentIndex + 1] ?? null) : null;
-    setBoards((prev) => {
-      const result = deleteBoard(prev, targetBoardId);
-      if (!result.success) {
-        console.error("[deleteBoard] Error:", result.error);
-        return prev;
+    if (!resolvedBoardId) return;
+    const targetBoardId = resolvedBoardId;
+    void (async () => {
+      const current = await getBoardFromDB(targetBoardId);
+      if (!current.success) {
+        console.error(`[${label}] Load error:`, current.error);
+        return;
       }
-      return result.data;
-    });
-    setActiveBoardId(nextActive?.id ?? null);
+      const updated = updater(current.data);
+      if (!updated.success) {
+        console.error(`[${label}] Domain error:`, updated.error);
+        return;
+      }
+      const saved = await updateBoardInDB({
+        id: targetBoardId,
+        title: updated.data.title,
+        columns: updated.data.columns,
+        icon: updated.data.icon,
+      });
+      if (!saved.success) {
+        console.error(`[${label}] Save error:`, saved.error);
+      }
+    })();
   };
 
   const handleSelectBoard = (boardId: BoardId): void => {
-    setActiveBoardId(boardId);
+    void (async () => {
+      const result = await updateAppStateInDB({ activeId: boardId });
+      if (!result.success) {
+        console.error("[selectBoard] Save error:", result.error);
+      }
+    })();
+  };
+
+  const handleAddBoard = (input: BoardInput): void => {
+    void (async () => {
+      const result = await createBoardInDB({
+        title: input.title,
+        icon: input.icon,
+        columns: [],
+      });
+      if (!result.success) {
+        console.error("[createBoard] Error:", result.error);
+        return;
+      }
+      const stateResult = await updateAppStateInDB({ activeId: result.data.id });
+      if (!stateResult.success) {
+        console.error("[createBoard] AppState error:", stateResult.error);
+      }
+    })();
+  };
+
+  const handleDeleteBoard = (): void => {
+    if (!resolvedBoardId) return;
+    const targetBoardId = resolvedBoardId;
+    const currentIndex = boardMetas.findIndex((b) => b.id === targetBoardId);
+    const nextActive =
+      currentIndex !== -1
+        ? (boardMetas[currentIndex - 1] ?? boardMetas[currentIndex + 1] ?? null)
+        : null;
+    void (async () => {
+      const result = await deleteBoardFromDB(targetBoardId);
+      if (!result.success) {
+        console.error("[deleteBoard] Error:", result.error);
+        return;
+      }
+      const stateResult = await updateAppStateInDB({ activeId: nextActive?.id ?? null });
+      if (!stateResult.success) {
+        console.error("[deleteBoard] AppState error:", stateResult.error);
+      }
+    })();
   };
 
   const handleUpdateBoard = (input: BoardInput): void =>
@@ -110,6 +134,9 @@ function App() {
 
   const handleAddColumn = (input: AddColumnInput): void =>
     updateActiveBoard("addColumn", (b) => addColumn(b, input));
+
+  const handleUpdateColumn = (columnId: ColumnId, input: AddColumnInput): void =>
+    updateActiveBoard("updateColumn", (b) => updateColumn(b, columnId, input));
 
   const handleDeleteColumn = (columnId: ColumnId): void =>
     updateActiveBoard("deleteColumn", (b) => deleteColumn(b, columnId));
@@ -129,13 +156,15 @@ function App() {
   return (
     <div className="flex min-h-dvh flex-col sm:h-dvh sm:flex-row">
       <Sidebar
-        boards={boards}
+        boards={boardMetas}
         activeBoardId={activeBoardId ?? null}
         onSelectBoard={handleSelectBoard}
         onAddBoard={handleAddBoard}
       />
       <div className="min-w-0 flex-1">
-        {activeBoard ? (
+        {isLoadingBoard ? (
+          <main className="flex-1" aria-busy="true" />
+        ) : activeBoard ? (
           <BoardView
             board={activeBoard}
             onMoveCard={handleMoveCard}
@@ -146,6 +175,7 @@ function App() {
             onUpdateBoard={handleUpdateBoard}
             onDeleteBoard={handleDeleteBoard}
             onDeleteColumn={handleDeleteColumn}
+            onUpdateColumn={handleUpdateColumn}
           />
         ) : (
           <main className="flex flex-1 items-center justify-center p-6 text-sm text-muted">

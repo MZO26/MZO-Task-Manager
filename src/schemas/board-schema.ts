@@ -40,7 +40,7 @@ const BoardMetaSchema = z.object({
   title: BoardTitleSchema.default(UNTITLED_BOARD),
   created_at: DateSchema,
   updated_at: DateSchema,
-  icon: BoardIconSchema.default("kanban"),
+  icon: BoardIconSchema.optional().default("kanban"),
 });
 
 const BoardContentSchema = z.object({
@@ -53,12 +53,14 @@ const BoardSchema = BoardMetaSchema.extend(BoardContentSchema.shape);
 const CreateBoardSchema = z.object({
   title: BoardTitleSchema.default(UNTITLED_BOARD),
   columns: z.array(ColumnSchema).default([]),
+  icon: BoardIconSchema.default("kanban"),
 });
 
 const UpdateBoardSchema = z.object({
   id: BoardIdSchema,
   title: BoardTitleSchema.optional(),
   columns: z.array(ColumnSchema).optional(),
+  icon: BoardIconSchema.optional(),
 });
 
 const BoardInputSchema = BoardSchema.pick({

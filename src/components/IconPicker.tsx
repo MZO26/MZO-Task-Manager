@@ -1,5 +1,5 @@
-import { BOARD_ICONS } from "@/icons";
 import { BOARD_ICON_KEYS, type BoardIconKey } from "@/schemas/icon-schema";
+import { BOARD_ICONS } from "@/utils/icons";
 
 type IconPickerProps = {
   value: BoardIconKey;
@@ -12,8 +12,8 @@ const ICON_BUTTON_CLASS =
 function IconPicker({ value, onChange }: IconPickerProps) {
   return (
     <fieldset>
-      <legend className="mb-1 block text-xs text-muted">Icon</legend>
-      <div className="flex flex-wrap gap-1.5">
+      <legend className="mb-1 w-full text-center text-xs text-muted">Icons</legend>
+      <div className="flex flex-wrap gap-1.5 justify-center overflow-auto p-1.5">
         {BOARD_ICON_KEYS.map((iconKey) => {
           const IconComponent = BOARD_ICONS[iconKey];
           const isSelected = value === iconKey;

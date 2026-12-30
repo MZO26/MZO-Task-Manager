@@ -1,3 +1,5 @@
+import type { AppState } from "@/schemas/app-state-schema";
+
 const ERROR_MESSAGES = {
   CONTENT_GET: "Failed to get board content",
   CONTENT_NOT_FOUND: "Board content not found",
@@ -12,6 +14,7 @@ const ERROR_MESSAGES = {
   BOARD_UPDATE: "Failed to update board",
   BOARD_DELETE: "Failed to delete board",
   BOARD_NOT_FOUND: "Board not found",
+  APP_STATE_UNDEFINED: "App state is undefined",
 } as const;
 
 const UNTITLED = "Untitled";
@@ -23,4 +26,10 @@ const DEBOUNCE_MS = {
   slow: 2000,
 } as const;
 
-export { DEBOUNCE_MS, ERROR_MESSAGES, UNTITLED };
+const DEFAULT_APP_STATE: AppState = {
+  key: "app",
+  activeId: null,
+  theme: "dark",
+};
+
+export { DEBOUNCE_MS, DEFAULT_APP_STATE, ERROR_MESSAGES, UNTITLED };

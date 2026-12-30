@@ -1,4 +1,10 @@
-import { ERROR_MESSAGES } from "@/constants";
+import { DEFAULT_APP_STATE, ERROR_MESSAGES } from "@/constants";
+import {
+  type AppState,
+  AppStateSchema,
+  type UpdateAppStatePayload,
+  UpdateAppStateSchema,
+} from "@/schemas/app-state-schema";
 import {
   type Board,
   type BoardContent,
@@ -18,7 +24,7 @@ import type { ErrorMessage, Result } from "@/types";
 import { validation } from "@/utils/helpers";
 import z from "zod";
 
-async function getBoard(id: BoardId): Promise<Result<Board, ErrorMessage>> {
+async function getBoardFromDB(id: BoardId): Promise<Result<Board, ErrorMessage>> {
   const validId = validation(BoardIdSchema, id);
   if (!validId.success) {
     return { success: false, error: ERROR_MESSAGES.CONTENT_GET };
@@ -41,7 +47,7 @@ async function getBoard(id: BoardId): Promise<Result<Board, ErrorMessage>> {
   }
 }
 
-async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, ErrorMessage>> {
+async function createBoardInDB(payload: CreateBoardPayload): Promise<Result<Board, ErrorMessage>> {
   const valid = validation(CreateBoardSchema, payload);
   if (!valid.success) {
     return { success: false, error: ERROR_MESSAGES.CONTENT_CREATE };
@@ -53,7 +59,7 @@ async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, E
     title: valid.data.title,
     created_at: now,
     updated_at: now,
-    icon: "kanban",
+    icon: valid.data.icon,
   };
   const content: BoardContent = {
     id,
@@ -71,7 +77,7 @@ async function createBoard(payload: CreateBoardPayload): Promise<Result<Board, E
   }
 }
 
-async function updateBoard(
+async function updateBoardInDB(
   payload: UpdateBoardPayload,
 ): Promise<Result<Partial<BoardMeta>, ErrorMessage>> {
   const valid = validation(UpdateBoardSchema, payload);
@@ -79,10 +85,11 @@ async function updateBoard(
     return { success: false, error: ERROR_MESSAGES.VALIDATION };
   }
   const now = new Date().toISOString();
-  const { id, title, columns } = valid.data;
+  const { id, icon, title, columns } = valid.data;
   const metaChanges: Partial<BoardMeta> = {
     updated_at: now,
     ...(title !== undefined ? { title } : {}),
+    ...(icon !== undefined ? { icon } : {}),
   };
   try {
     const updatedCount = await db.transaction("rw", db.boardMeta, db.boardContent, async () => {
@@ -103,7 +110,7 @@ async function updateBoard(
   }
 }
 
-async function deleteBoard(id: BoardId): Promise<Result<BoardId, ErrorMessage>> {
+async function deleteBoardFromDB(id: BoardId): Promise<Result<BoardId, ErrorMessage>> {
   const validId = validation(BoardIdSchema, id);
   if (!validId.success) {
     return { success: false, error: ERROR_MESSAGES.VALIDATION };
@@ -120,9 +127,9 @@ async function deleteBoard(id: BoardId): Promise<Result<BoardId, ErrorMessage>> 
   }
 }
 
-async function listBoards(): Promise<Result<BoardMeta[], ErrorMessage>> {
+async function listBoardsFromDB(): Promise<Result<BoardMeta[], ErrorMessage>> {
   try {
-    const listedBoards = await db.boardMeta.orderBy("updated_at").reverse().toArray();
+    const listedBoards = await db.boardMeta.orderBy("created_at").toArray();
     const valid = validation(z.array(BoardMetaSchema), listedBoards);
     if (!valid.success) {
       return { success: false, error: ERROR_MESSAGES.VALIDATION };
@@ -134,4 +141,61 @@ async function listBoards(): Promise<Result<BoardMeta[], ErrorMessage>> {
   }
 }
 
-export { createBoard, deleteBoard, getBoard, listBoards, updateBoard };
+async function getAppStateFromDB(): Promise<Result<AppState, ErrorMessage>> {
+  try {
+    const state = await db.appState.get("app");
+    if (!state) {
+      return { success: true, data: DEFAULT_APP_STATE };
+    }
+    const valid = validation(AppStateSchema, state);
+    if (!valid.success) {
+      return { success: false, error: ERROR_MESSAGES.VALIDATION };
+    }
+    return valid;
+  } catch (error) {
+    console.error("[getAppState]:", error);
+    return { success: false, error: ERROR_MESSAGES.UNKNOWN };
+  }
+}
+
+async function updateAppStateInDB(
+  payload: UpdateAppStatePayload,
+): Promise<Result<AppState, ErrorMessage>> {
+  const valid = validation(UpdateAppStateSchema, payload);
+  if (!valid.success) {
+    return { success: false, error: ERROR_MESSAGES.VALIDATION };
+  }
+  try {
+    return await db.transaction(
+      "rw",
+      db.appState,
+      async (): Promise<Result<AppState, ErrorMessage>> => {
+        const existing = await db.appState.get("app");
+        const baseResult = existing
+          ? validation(AppStateSchema, existing)
+          : { success: true, data: DEFAULT_APP_STATE };
+        if (!baseResult.success) {
+          return { success: false, error: ERROR_MESSAGES.VALIDATION };
+        }
+        const nextState: AppState = {
+          ...baseResult.data,
+          ...(valid.data.activeId !== undefined ? { activeId: valid.data.activeId } : {}),
+        };
+        await db.appState.put(nextState);
+        return { success: true, data: nextState };
+      },
+    );
+  } catch (error) {
+    console.error("[updateAppState]:", error);
+    return { success: false, error: ERROR_MESSAGES.UNKNOWN };
+  }
+}
+export {
+  createBoardInDB,
+  deleteBoardFromDB,
+  getAppStateFromDB,
+  getBoardFromDB,
+  listBoardsFromDB,
+  updateAppStateInDB,
+  updateBoardInDB,
+};

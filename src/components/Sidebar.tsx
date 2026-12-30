@@ -1,7 +1,7 @@
 import { BoardForm } from "@/components/BoardForm";
-import { BOARD_ICONS } from "@/icons";
 import type { BoardId, BoardInput, BoardMeta } from "@/schemas/board-schema";
 import type { BoardIconKey } from "@/schemas/icon-schema";
+import { BOARD_ICONS } from "@/utils/icons";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -20,9 +20,8 @@ const BOARD_BUTTON_BASE =
 
 function Sidebar({ boards, activeBoardId, onSelectBoard, onAddBoard }: SidebarProps) {
   const [isAdding, setIsAdding] = useState(false);
-
   return (
-    <aside className="sticky bottom-0 order-last flex shrink-0 flex-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:static sm:order-first sm:w-52 sm:border-t-0 sm:border-r sm:pb-0">
+    <aside className="sticky bottom-0 order-last flex shrink-0 flex-col border-t border-line bg-surface sm:static sm:order-first sm:w-54 sm:border-t-0 sm:border-r sm:pb-0">
       {isAdding && (
         <div className="border-b border-line p-3">
           <BoardForm
@@ -35,8 +34,8 @@ function Sidebar({ boards, activeBoardId, onSelectBoard, onAddBoard }: SidebarPr
           />
         </div>
       )}
-      <div className="flex items-center gap-1.5 p-2 sm:flex-1 sm:flex-col sm:items-stretch sm:overflow-y-auto sm:p-3">
-        <nav className="flex flex-1 justify-around gap-1.5 overflow-x-auto sm:flex-none sm:flex-col sm:justify-start sm:overflow-x-visible">
+      <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-1.5 p-1.5 sm:flex sm:flex-1 sm:flex-col sm:items-stretch sm:overflow-y-auto sm:p-3">
+        <nav className="col-start-2 flex justify-around gap-1.5 overflow-x-auto sm:flex-none sm:flex-col sm:justify-start sm:overflow-x-visible">
           {boards.map((board) => {
             const Icon = BOARD_ICONS[board.icon];
             const isActive = board.id === activeBoardId;

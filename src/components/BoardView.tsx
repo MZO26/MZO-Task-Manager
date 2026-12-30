@@ -2,9 +2,9 @@ import { AddColumnForm, type AddColumnInput } from "@/components/AddColumnForm";
 import { BoardForm } from "@/components/BoardForm";
 import type { CardFormValues } from "@/components/CardForm";
 import { ColumnView } from "@/components/ColumnView";
-import { BOARD_ICONS } from "@/icons";
 import type { Board, BoardInput, CardId, ColumnId } from "@/schemas/board-schema";
-import { HEADER_BUTTON_CLASS } from "@/style-constants";
+import { BOARD_ICONS } from "@/utils/icons";
+import { HEADER_BUTTON_CLASS } from "@/utils/style-constants";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
@@ -18,6 +18,7 @@ type BoardViewProps = {
   onDeleteColumn: (columnId: ColumnId) => void;
   onUpdateBoard: (input: BoardInput) => void;
   onDeleteBoard: () => void;
+  onUpdateColumn: (columnId: ColumnId, input: AddColumnInput) => void;
 };
 
 type HeaderMode = "view" | "edit" | "confirm-delete";
@@ -32,6 +33,7 @@ function BoardView({
   onDeleteColumn,
   onUpdateBoard,
   onDeleteBoard,
+  onUpdateColumn,
 }: BoardViewProps) {
   const [headerMode, setHeaderMode] = useState<HeaderMode>("view");
   const BoardIcon = BOARD_ICONS[board.icon];
@@ -55,7 +57,6 @@ function BoardView({
           <div className="flex items-center gap-2">
             <BoardIcon className="size-5 shrink-0 text-muted" />
             <h1 className="truncate text-xl font-semibold text-ink">{board.title}</h1>
-
             {headerMode === "confirm-delete" ? (
               <>
                 <button
@@ -122,6 +123,7 @@ function BoardView({
               onAddCard={onAddCard}
               onUpdateCard={onUpdateCard}
               onDeleteColumn={onDeleteColumn}
+              onUpdateColumn={onUpdateColumn}
             />
           );
         })}
