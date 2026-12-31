@@ -3,7 +3,7 @@ import { type Board, BoardSchema, type ColumnId } from "@/schemas/board-schema";
 import type { Result } from "@/types";
 import { validation } from "@/utils/helpers";
 
-function addColumn(board: Board, input: AddColumnInput): Result<Board> {
+function addColumn(board: Readonly<Board>, input: AddColumnInput): Result<Readonly<Board>> {
   const column = {
     id: crypto.randomUUID(),
     title: input.title,
@@ -17,7 +17,11 @@ function addColumn(board: Board, input: AddColumnInput): Result<Board> {
   });
 }
 
-function updateColumn(board: Board, columnId: ColumnId, input: AddColumnInput): Result<Board> {
+function updateColumn(
+  board: Readonly<Board>,
+  columnId: ColumnId,
+  input: AddColumnInput,
+): Result<Readonly<Board>> {
   if (!board.columns.some((c) => c.id === columnId)) {
     return { success: false, error: new Error("Column Id does not exist.") };
   }
@@ -31,7 +35,7 @@ function updateColumn(board: Board, columnId: ColumnId, input: AddColumnInput): 
   });
 }
 
-function deleteColumn(board: Board, columnId: ColumnId): Result<Board> {
+function deleteColumn(board: Readonly<Board>, columnId: ColumnId): Result<Readonly<Board>> {
   if (!board.columns.some((column) => column.id === columnId)) {
     return { success: false, error: new Error("Column Id does not exist.") };
   }

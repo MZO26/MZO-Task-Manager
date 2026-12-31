@@ -10,7 +10,7 @@ import {
 import type { Result } from "@/types";
 import { validation } from "@/utils/helpers";
 
-function deleteCard(board: Board, cardId: CardId): Result<Board> {
+function deleteCard(board: Readonly<Board>, cardId: CardId): Result<Readonly<Board>> {
   const cardExists = board.columns.some((col) => col.cards.some((card) => card.id === cardId));
   if (!cardExists) {
     return { success: false, error: new Error(ERROR_MESSAGES.CARD_NOT_FOUND) };
@@ -30,7 +30,11 @@ function deleteCard(board: Board, cardId: CardId): Result<Board> {
   });
 }
 
-function updateCard(board: Board, cardId: CardId, input: CardInput): Result<Board> {
+function updateCard(
+  board: Readonly<Board>,
+  cardId: CardId,
+  input: CardInput,
+): Result<Readonly<Board>> {
   const cardExists = board.columns.some((col) => col.cards.some((card) => card.id === cardId));
   if (!cardExists) {
     return { success: false, error: new Error(ERROR_MESSAGES.CARD_NOT_FOUND) };
@@ -50,7 +54,11 @@ function updateCard(board: Board, cardId: CardId, input: CardInput): Result<Boar
   });
 }
 
-function addCard(board: Board, columnId: ColumnId, input: CardFormValues): Result<Board> {
+function addCard(
+  board: Readonly<Board>,
+  columnId: ColumnId,
+  input: CardFormValues,
+): Result<Readonly<Board>> {
   if (!board.columns.some((column) => column.id === columnId)) {
     return { success: false, error: new Error("Column Id does not exist.") };
   }
@@ -70,7 +78,11 @@ function addCard(board: Board, columnId: ColumnId, input: CardFormValues): Resul
   });
 }
 
-function moveCard(board: Board, cardId: CardId, targetId: ColumnId): Result<Board> {
+function moveCard(
+  board: Readonly<Board>,
+  cardId: CardId,
+  targetId: ColumnId,
+): Result<Readonly<Board>> {
   const sourceColumn = board.columns.find((col) => col.cards.some((c) => c.id === cardId));
   const card = sourceColumn?.cards.find((c) => c.id === cardId);
   const hasTarget = board.columns.some((col) => col.id === targetId);

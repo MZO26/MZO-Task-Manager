@@ -18,5 +18,5 @@ type UpdateAppStatePayload = z.infer<typeof UpdateAppStateSchema>;
 type AppState = z.infer<typeof AppStateSchema>;
 type Theme = z.infer<typeof ThemeSchema>;
 
-export { AppStateSchema, ThemeSchema, UpdateAppStateSchema };
+export { AppStateSchema, UpdateAppStateSchema };
 export type { AppState, Theme, UpdateAppStatePayload };

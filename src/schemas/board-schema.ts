@@ -86,39 +86,7 @@ type CreateBoardPayload = z.input<typeof CreateBoardSchema>;
 type UpdateBoardPayload = z.input<typeof UpdateBoardSchema>;
 type BoardInput = z.infer<typeof BoardInputSchema>;
 
-function createBoardId(): BoardId {
-  return BoardIdSchema.parse(crypto.randomUUID());
-}
-
-function createColumnId(): ColumnId {
-  return ColumnIdSchema.parse(crypto.randomUUID());
-}
-
-function createCardId(): CardId {
-  return CardIdSchema.parse(crypto.randomUUID());
-}
-
-function isValidBoardId(id: unknown): id is BoardId {
-  return BoardIdSchema.safeParse(id).success;
-}
-
-export {
-  BoardContentSchema,
-  BoardIdSchema,
-  BoardInputSchema,
-  BoardMetaSchema,
-  BoardSchema,
-  CardIdSchema,
-  CardSchema,
-  ColumnIdSchema,
-  ColumnSchema,
-  createBoardId,
-  CreateBoardSchema,
-  createCardId,
-  createColumnId,
-  isValidBoardId,
-  UpdateBoardSchema,
-};
+export { BoardIdSchema, BoardMetaSchema, BoardSchema, CreateBoardSchema, UpdateBoardSchema };
 
 export type {
   Board,

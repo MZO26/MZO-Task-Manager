@@ -4,7 +4,7 @@ import type { ErrorMessage, Result } from "@/types";
 import { validation } from "@/utils/helpers";
 import z from "zod";
 
-function createNewBoard(input: BoardInput): Result<Board, ErrorMessage> {
+function createNewBoard(input: BoardInput): Result<Readonly<Board>, ErrorMessage> {
   const now = new Date().toISOString();
   const newBoard = {
     id: crypto.randomUUID(),
@@ -27,7 +27,10 @@ function createNewBoard(input: BoardInput): Result<Board, ErrorMessage> {
   return { success: true, data: valid.data };
 }
 
-function updateBoard(board: Board, input: BoardInput): Result<Board, ErrorMessage> {
+function updateBoard(
+  board: Readonly<Board>,
+  input: BoardInput,
+): Result<Readonly<Board>, ErrorMessage> {
   const now = new Date().toISOString();
   const updatedBoard = {
     ...board,
@@ -41,7 +44,10 @@ function updateBoard(board: Board, input: BoardInput): Result<Board, ErrorMessag
   return { success: true, data: valid.data };
 }
 
-function deleteBoard(boards: Board[], boardId: BoardId): Result<Board[], ErrorMessage> {
+function deleteBoard(
+  boards: readonly Board[],
+  boardId: BoardId,
+): Result<readonly Board[], ErrorMessage> {
   if (!boards.some((board) => board.id === boardId))
     return { success: false, error: ERROR_MESSAGES.BOARD_NOT_FOUND };
   const updatedBoards = boards.filter((board) => board.id !== boardId);

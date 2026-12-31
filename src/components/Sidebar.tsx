@@ -8,7 +8,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 
 type SidebarProps = {
-  boards: BoardMeta[];
+  boards: readonly BoardMeta[];
   activeBoardId: BoardId | null;
   theme: Theme;
   onSelectBoard: (boardId: BoardId) => void;
@@ -32,7 +32,7 @@ function Sidebar({
   const [isAdding, setIsAdding] = useState(false);
   const { icon: ThemeIcon, label: themeLabel } = THEME_META[theme];
   return (
-    <aside className="sticky bottom-0 order-last flex shrink-0 flex-col border-t border-line bg-surface sm:static sm:order-first sm:w-60 sm:border-t-0 sm:border-r sm:pb-0">
+    <aside className="sticky bottom-0 order-last flex shrink-0 flex-col border-t border-line bg-surface sm:static sm:order-first sm:w-54 sm:border-t-0 sm:border-r sm:pb-0">
       {isAdding && (
         <div className="border-b border-line p-3">
           <BoardForm
@@ -94,5 +94,5 @@ function Sidebar({
   );
 }
 
-export { BOARD_ICONS, Sidebar };
+export { Sidebar };
 export type { BoardIconKey, SidebarProps };

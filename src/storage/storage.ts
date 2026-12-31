@@ -17,14 +17,13 @@ import {
   CreateBoardSchema,
   type UpdateBoardPayload,
   UpdateBoardSchema,
-  createBoardId,
 } from "@/schemas/board-schema";
 import { db } from "@/storage/db";
 import type { ErrorMessage, Result } from "@/types";
 import { validation } from "@/utils/helpers";
 import z from "zod";
 
-async function getBoardFromDB(id: BoardId): Promise<Result<Board, ErrorMessage>> {
+async function getBoardFromDB(id: BoardId): Promise<Result<Readonly<Board>, ErrorMessage>> {
   const validId = validation(BoardIdSchema, id);
   if (!validId.success) {
     return { success: false, error: ERROR_MESSAGES.CONTENT_GET };
@@ -47,21 +46,23 @@ async function getBoardFromDB(id: BoardId): Promise<Result<Board, ErrorMessage>>
   }
 }
 
-async function createBoardInDB(payload: CreateBoardPayload): Promise<Result<Board, ErrorMessage>> {
+async function createBoardInDB(
+  payload: CreateBoardPayload,
+): Promise<Result<Readonly<Board>, ErrorMessage>> {
   const valid = validation(CreateBoardSchema, payload);
   if (!valid.success) {
     return { success: false, error: ERROR_MESSAGES.CONTENT_CREATE };
   }
   const now = new Date().toISOString();
-  const id = createBoardId();
-  const meta: BoardMeta = {
+  const id = crypto.randomUUID() as BoardId;
+  const meta: Readonly<BoardMeta> = {
     id,
     title: valid.data.title,
     created_at: now,
     updated_at: now,
     icon: valid.data.icon,
   };
-  const content: BoardContent = {
+  const content: Readonly<BoardContent> = {
     id,
     columns: valid.data.columns,
   };
@@ -79,14 +80,14 @@ async function createBoardInDB(payload: CreateBoardPayload): Promise<Result<Boar
 
 async function updateBoardInDB(
   payload: UpdateBoardPayload,
-): Promise<Result<Partial<BoardMeta>, ErrorMessage>> {
+): Promise<Result<Readonly<Partial<BoardMeta>>, ErrorMessage>> {
   const valid = validation(UpdateBoardSchema, payload);
   if (!valid.success) {
     return { success: false, error: ERROR_MESSAGES.VALIDATION };
   }
   const now = new Date().toISOString();
   const { id, icon, title, columns } = valid.data;
-  const metaChanges: Partial<BoardMeta> = {
+  const metaChanges: Readonly<Partial<BoardMeta>> = {
     updated_at: now,
     ...(title !== undefined ? { title } : {}),
     ...(icon !== undefined ? { icon } : {}),
@@ -127,7 +128,7 @@ async function deleteBoardFromDB(id: BoardId): Promise<Result<BoardId, ErrorMess
   }
 }
 
-async function listBoardsFromDB(): Promise<Result<BoardMeta[], ErrorMessage>> {
+async function listBoardsFromDB(): Promise<Result<readonly BoardMeta[], ErrorMessage>> {
   try {
     const listedBoards = await db.boardMeta.orderBy("created_at").toArray();
     const valid = validation(z.array(BoardMetaSchema), listedBoards);
@@ -141,7 +142,7 @@ async function listBoardsFromDB(): Promise<Result<BoardMeta[], ErrorMessage>> {
   }
 }
 
-async function getAppStateFromDB(): Promise<Result<AppState, ErrorMessage>> {
+async function getAppStateFromDB(): Promise<Result<Readonly<AppState>, ErrorMessage>> {
   try {
     const state = await db.appState.get("app");
     if (!state) {
@@ -160,7 +161,7 @@ async function getAppStateFromDB(): Promise<Result<AppState, ErrorMessage>> {
 
 async function updateAppStateInDB(
   payload: UpdateAppStatePayload,
-): Promise<Result<AppState, ErrorMessage>> {
+): Promise<Result<Readonly<AppState>, ErrorMessage>> {
   const valid = validation(UpdateAppStateSchema, payload);
   if (!valid.success) {
     return { success: false, error: ERROR_MESSAGES.VALIDATION };
@@ -169,7 +170,7 @@ async function updateAppStateInDB(
     return await db.transaction(
       "rw",
       db.appState,
-      async (): Promise<Result<AppState, ErrorMessage>> => {
+      async (): Promise<Result<Readonly<AppState>, ErrorMessage>> => {
         const existing = await db.appState.get("app");
         const baseResult = existing
           ? validation(AppStateSchema, existing)
@@ -177,7 +178,7 @@ async function updateAppStateInDB(
         if (!baseResult.success) {
           return { success: false, error: ERROR_MESSAGES.VALIDATION };
         }
-        const nextState: AppState = {
+        const nextState: Readonly<AppState> = {
           ...baseResult.data,
           ...(valid.data.activeId !== undefined ? { activeId: valid.data.activeId } : {}),
           ...(valid.data.theme !== undefined ? { theme: valid.data.theme } : {}),
@@ -191,6 +192,7 @@ async function updateAppStateInDB(
     return { success: false, error: ERROR_MESSAGES.UNKNOWN };
   }
 }
+
 export {
   createBoardInDB,
   deleteBoardFromDB,

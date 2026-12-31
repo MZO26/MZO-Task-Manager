@@ -2,6 +2,7 @@ import type { AddColumnInput } from "@/components/AddColumnForm";
 import { BoardView } from "@/components/BoardView";
 import type { CardFormValues } from "@/components/CardForm";
 import { Sidebar } from "@/components/Sidebar";
+import { NEXT_THEME } from "@/constants";
 import { updateBoard } from "@/domain-actions/board-actions";
 import { addCard, deleteCard, moveCard, updateCard } from "@/domain-actions/card-actions";
 import { addColumn, deleteColumn, updateColumn } from "@/domain-actions/column-actions";
@@ -43,11 +44,6 @@ function App() {
   );
   const activeBoard = activeBoardResult?.success ? activeBoardResult.data : null;
   const theme: Theme = appStateResult?.success ? appStateResult.data.theme : "system";
-  const NEXT_THEME: Record<Theme, Theme> = {
-    system: "light",
-    light: "dark",
-    dark: "system",
-  };
   useEffect(() => {
     const root = document.documentElement;
     if (theme === "system") {
@@ -78,7 +74,7 @@ function App() {
 
   const updateActiveBoard = (
     label: string,
-    updater: (board: Board) => Result<Board, unknown>,
+    updater: (board: Readonly<Board>) => Result<Readonly<Board>, unknown>,
   ): void => {
     if (!resolvedBoardId) return;
     const targetBoardId = resolvedBoardId;

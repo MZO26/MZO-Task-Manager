@@ -24,19 +24,16 @@ const ERROR_MESSAGES = {
   APP_STATE_UNDEFINED: "App state is undefined",
 } as const;
 
-const UNTITLED = "Untitled";
-
-const DEBOUNCE_MS = {
-  very_fast: 150,
-  fast: 200,
-  normal: 300,
-  slow: 2000,
-} as const;
-
 const DEFAULT_APP_STATE: AppState = {
   key: "app",
   activeId: null,
   theme: "dark",
 };
 
-export { DEBOUNCE_MS, DEFAULT_APP_STATE, ERROR_MESSAGES, THEME_META, UNTITLED };
+const NEXT_THEME: Record<Theme, Theme> = {
+  system: "light",
+  light: "dark",
+  dark: "system",
+};
+
+export { DEFAULT_APP_STATE, ERROR_MESSAGES, NEXT_THEME, THEME_META };
